@@ -1,748 +1,162 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Saran K | Portfolio</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Rescue.AI — Smart Disaster Evacuation</title>
 
-  <!-- GOOGLE FONTS -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 
-  <!-- FONT AWESOME -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="style.css"/>
 
-  <style>
-    *{
-      margin:0;
-      padding:0;
-      box-sizing:border-box;
-      scroll-behavior:smooth;
-      font-family:'Poppins',sans-serif;
-    }
+  <!-- Simple PWA manifest -->
+  <link rel="manifest" href='data:application/manifest+json,{"name":"Rescue.AI","short_name":"RescueAI","start_url":"index.html","display":"standalone","background_color":"#eaf6ff","theme_color":"#1976d2"}'>
 
-    body{
-      background:#0f172a;
-      color:white;
-      overflow-x:hidden;
-    }
-
-    /* NAVBAR */
-
-    nav{
-      width:100%;
-      padding:20px 8%;
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      position:fixed;
-      top:0;
-      left:0;
-      z-index:1000;
-      background:rgba(15,23,42,0.85);
-      backdrop-filter:blur(10px);
-    }
-
-    nav h1{
-      font-size:28px;
-      color:#38bdf8;
-      font-weight:700;
-    }
-
-    nav ul{
-      display:flex;
-      gap:30px;
-      list-style:none;
-    }
-
-    nav ul li a{
-      text-decoration:none;
-      color:white;
-      transition:0.3s;
-      font-weight:500;
-    }
-
-    nav ul li a:hover{
-      color:#38bdf8;
-    }
-
-    /* HERO */
-
-    .hero{
-      min-height:100vh;
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      padding:120px 8%;
-      gap:50px;
-      flex-wrap:wrap;
-    }
-
-    .hero-text{
-      flex:1;
-    }
-
-    .hero-text h3{
-      font-size:25px;
-      color:#94a3b8;
-      margin-bottom:10px;
-    }
-
-    .hero-text h1{
-      font-size:65px;
-      line-height:1.1;
-      margin-bottom:20px;
-    }
-
-    .hero-text h1 span{
-      color:#38bdf8;
-    }
-
-    .hero-text p{
-      color:#cbd5e1;
-      line-height:1.8;
-      max-width:600px;
-      margin-bottom:30px;
-    }
-
-    .btns{
-      display:flex;
-      gap:20px;
-      flex-wrap:wrap;
-    }
-
-    .btn{
-      padding:14px 28px;
-      border:none;
-      border-radius:50px;
-      background:#38bdf8;
-      color:#0f172a;
-      font-weight:600;
-      cursor:pointer;
-      transition:0.3s;
-      text-decoration:none;
-    }
-
-    .btn:hover{
-      transform:translateY(-5px);
-      box-shadow:0 0 20px #38bdf8;
-    }
-
-    .outline{
-      background:transparent;
-      border:2px solid #38bdf8;
-      color:white;
-    }
-
-    .hero-image{
-      flex:1;
-      display:flex;
-      justify-content:center;
-    }
-
-    .circle{
-      width:350px;
-      height:350px;
-      border-radius:50%;
-      background:linear-gradient(135deg,#38bdf8,#2563eb);
-      display:flex;
-      justify-content:center;
-      align-items:center;
-      box-shadow:0 0 40px rgba(56,189,248,0.5);
-      animation:float 3s ease-in-out infinite;
-    }
-
-    .circle i{
-      font-size:150px;
-      color:white;
-    }
-
-    @keyframes float{
-      0%{
-        transform:translateY(0px);
-      }
-      50%{
-        transform:translateY(-15px);
-      }
-      100%{
-        transform:translateY(0px);
-      }
-    }
-
-    /* SECTION */
-
-    section{
-      padding:100px 8%;
-    }
-
-    .section-title{
-      text-align:center;
-      margin-bottom:60px;
-    }
-
-    .section-title h2{
-      font-size:40px;
-      color:#38bdf8;
-      margin-bottom:10px;
-    }
-
-    .section-title p{
-      color:#cbd5e1;
-    }
-
-    /* ABOUT */
-
-    .about-content{
-      display:grid;
-      grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
-      gap:40px;
-      align-items:center;
-    }
-
-    .about-box{
-      background:#1e293b;
-      padding:35px;
-      border-radius:20px;
-      transition:0.3s;
-    }
-
-    .about-box:hover{
-      transform:translateY(-10px);
-      box-shadow:0 0 25px rgba(56,189,248,0.3);
-    }
-
-    .about-box h3{
-      margin-bottom:15px;
-      color:#38bdf8;
-    }
-
-    .about-box p{
-      color:#cbd5e1;
-      line-height:1.8;
-    }
-
-    /* SKILLS */
-
-    .skills-container{
-      display:grid;
-      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-      gap:25px;
-    }
-
-    .skill-card{
-      background:#1e293b;
-      padding:30px;
-      border-radius:20px;
-      text-align:center;
-      transition:0.3s;
-    }
-
-    .skill-card:hover{
-      transform:translateY(-10px);
-      box-shadow:0 0 20px rgba(56,189,248,0.3);
-    }
-
-    .skill-card i{
-      font-size:45px;
-      color:#38bdf8;
-      margin-bottom:15px;
-    }
-
-    /* EDUCATION */
-
-    .timeline{
-      position:relative;
-      margin-top:40px;
-    }
-
-    .timeline::before{
-      content:'';
-      position:absolute;
-      left:50%;
-      width:4px;
-      height:100%;
-      background:#38bdf8;
-      transform:translateX(-50%);
-    }
-
-    .timeline-item{
-      width:50%;
-      padding:20px 40px;
-      position:relative;
-    }
-
-    .timeline-item:nth-child(odd){
-      left:0;
-      text-align:right;
-    }
-
-    .timeline-item:nth-child(even){
-      left:50%;
-    }
-
-    .timeline-content{
-      background:#1e293b;
-      padding:25px;
-      border-radius:20px;
-    }
-
-    .timeline-content h3{
-      color:#38bdf8;
-      margin-bottom:10px;
-    }
-
-    .timeline-content p{
-      color:#cbd5e1;
-      line-height:1.7;
-    }
-
-    /* PROJECTS */
-
-    .project-container{
-      display:grid;
-      grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
-      gap:30px;
-    }
-
-    .project-card{
-      background:#1e293b;
-      padding:30px;
-      border-radius:20px;
-      transition:0.3s;
-      position:relative;
-      overflow:hidden;
-    }
-
-    .project-card:hover{
-      transform:translateY(-10px);
-      box-shadow:0 0 25px rgba(56,189,248,0.3);
-    }
-
-    .project-card i{
-      font-size:50px;
-      color:#38bdf8;
-      margin-bottom:20px;
-    }
-
-    .project-card h3{
-      margin-bottom:15px;
-    }
-
-    .project-card p{
-      color:#cbd5e1;
-      line-height:1.8;
-    }
-
-    /* CERTIFICATIONS */
-
-    .cert-list{
-      display:grid;
-      grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
-      gap:25px;
-    }
-
-    .cert{
-      background:#1e293b;
-      padding:25px;
-      border-radius:20px;
-      transition:0.3s;
-    }
-
-    .cert:hover{
-      transform:scale(1.03);
-      box-shadow:0 0 20px rgba(56,189,248,0.3);
-    }
-
-    .cert h3{
-      color:#38bdf8;
-      margin-bottom:10px;
-    }
-
-    /* CONTACT */
-
-    .contact{
-      text-align:center;
-    }
-
-    .contact h2{
-      font-size:40px;
-      margin-bottom:20px;
-      color:#38bdf8;
-    }
-
-    .contact p{
-      color:#cbd5e1;
-      margin-bottom:20px;
-    }
-
-    .socials{
-      display:flex;
-      justify-content:center;
-      gap:20px;
-      margin-top:30px;
-    }
-
-    .socials a{
-      width:55px;
-      height:55px;
-      border-radius:50%;
-      background:#1e293b;
-      display:flex;
-      justify-content:center;
-      align-items:center;
-      color:#38bdf8;
-      text-decoration:none;
-      font-size:22px;
-      transition:0.3s;
-    }
-
-    .socials a:hover{
-      background:#38bdf8;
-      color:#0f172a;
-      transform:translateY(-8px);
-    }
-
-    footer{
-      text-align:center;
-      padding:30px;
-      background:#020617;
-      color:#94a3b8;
-      margin-top:50px;
-    }
-
-    /* RESPONSIVE */
-
-    @media(max-width:900px){
-
-      .hero-text h1{
-        font-size:45px;
-      }
-
-      .timeline::before{
-        left:10px;
-      }
-
-      .timeline-item{
-        width:100%;
-        padding-left:40px;
-        padding-right:10px;
-        text-align:left !important;
-        left:0 !important;
-      }
-    }
-  </style>
+  <!-- Leaflet + heat plugin -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
 </head>
 <body>
 
-  <!-- NAVBAR -->
-
-  <nav>
-    <h1>Saran K</h1>
-
-    <ul>
-      <li><a href="#home">Home</a></li>
-      <li><a href="#about">About</a></li>
-      <li><a href="#skills">Skills</a></li>
-      <li><a href="#education">Education</a></li>
-      <li><a href="#projects">Projects</a></li>
-      <li><a href="#contact">Contact</a></li>
-    </ul>
-  </nav>
-
-  <!-- HERO -->
-
-  <section class="hero" id="home">
-
-    <div class="hero-text">
-      <h3>Hello, I'm</h3>
-      <h1><span>Saran K</span><br>UI/UX Designer</h1>
-
-      <p>
-        Creative and detail-oriented UI/UX designer passionate about
-        building visually appealing and user-friendly digital experiences.
-        Skilled in frontend technologies, responsive design, and modern UI trends.
-      </p>
-
-      <div class="btns">
-        <a href="#projects" class="btn">View Projects</a>
-        <a href="#contact" class="btn outline">Contact Me</a>
+  <!-- LOGIN PAGE -->
+  <div id="login-page" class="page active">
+    <h1 class="app-title">Rescue.AI</h1>
+    <p class="sub">Smart Disaster Evacuation Safety Platform</p>
+    <div class="login-box">
+      <input id="inputUser" type="text" placeholder="Username (demo/demo)"/>
+      <input id="inputPass" type="password" placeholder="Password"/>
+      <div class="login-actions">
+        <select id="inputRole">
+          <option value="public">Public User</option>
+          <option value="field">Field Officer</option>
+          <option value="control">Control Room</option>
+          <option value="admin">Admin</option>
+        </select>
+        <button id="btnLogin">Login</button>
       </div>
+      <p class="muted">Don't have account? <a id="createDemo" href="#">Create demo</a></p>
     </div>
+  </div>
 
-    <div class="hero-image">
-      <div class="circle">
-        <i class="fa-solid fa-user"></i>
+  <!-- DASHBOARD -->
+  <div id="dashboard-page" class="page">
+    <aside class="sidebar">
+      <div class="brand">RESCUE.AI</div>
+      <div id="clock" class="muted small"></div>
+
+      <nav class="menu">
+        <button class="menu-item active" data-target="map-page">🗺️ Map</button>
+        <button class="menu-item" data-target="alerts-page">🚨 Alerts</button>
+        <button class="menu-item" data-target="routes-page">🧭 Routes</button>
+        <button class="menu-item" data-target="weather-page">☁ Weather</button>
+        <button class="menu-item" data-target="sos-page">📞 SOS</button>
+        <button class="menu-item" data-target="chat-page">💬 Chatbot</button>
+        <button class="menu-item" data-target="report-page">📸 Report</button>
+        <button class="menu-item" data-target="control-page">🎛️ Control</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <button id="themeToggle" class="small btn secondary">Theme</button>
+        <button id="logoutBtn" class="small btn">Logout</button>
       </div>
-    </div>
+    </aside>
 
-  </section>
-
-  <!-- ABOUT -->
-
-  <section id="about">
-
-    <div class="section-title">
-      <h2>About Me</h2>
-      <p>Know more about me</p>
-    </div>
-
-    <div class="about-content">
-
-      <div class="about-box">
-        <h3>Who Am I?</h3>
-        <p>
-          I am a passionate UI/UX Designer and frontend enthusiast
-          focused on creating modern, responsive, and accessible user experiences.
-          I enjoy transforming ideas into clean and interactive digital designs.
-        </p>
-      </div>
-
-      <div class="about-box">
-        <h3>Career Goal</h3>
-        <p>
-          My goal is to build impactful applications and interfaces
-          that improve user engagement and create meaningful digital experiences
-          through creativity and innovation.
-        </p>
-      </div>
-
-    </div>
-
-  </section>
-
-  <!-- SKILLS -->
-
-  <section id="skills">
-
-    <div class="section-title">
-      <h2>Skills</h2>
-      <p>Technologies & Tools</p>
-    </div>
-
-    <div class="skills-container">
-
-      <div class="skill-card">
-        <i class="fa-brands fa-html5"></i>
-        <h3>HTML</h3>
-      </div>
-
-      <div class="skill-card">
-        <i class="fa-brands fa-css3-alt"></i>
-        <h3>CSS</h3>
-      </div>
-
-      <div class="skill-card">
-        <i class="fa-brands fa-js"></i>
-        <h3>JavaScript</h3>
-      </div>
-
-      <div class="skill-card">
-        <i class="fa-brands fa-python"></i>
-        <h3>Python</h3>
-      </div>
-
-      <div class="skill-card">
-        <i class="fa-solid fa-database"></i>
-        <h3>SQL & MongoDB</h3>
-      </div>
-
-      <div class="skill-card">
-        <i class="fa-brands fa-figma"></i>
-        <h3>Figma</h3>
-      </div>
-
-    </div>
-
-  </section>
-
-  <!-- EDUCATION -->
-
-  <section id="education">
-
-    <div class="section-title">
-      <h2>Education</h2>
-      <p>My Academic Journey</p>
-    </div>
-
-    <div class="timeline">
-
-      <div class="timeline-item">
-        <div class="timeline-content">
-          <h3>B.Tech CSE</h3>
-          <p>
-            Chettinad College of Engineering and Technology, Karur <br>
-            CGPA: 8 | 2025
-          </p>
+    <main class="main">
+      <section id="map-page" class="panel active">
+        <div class="panel-head"><h3>Live Map</h3></div>
+        <div id="map" class="map"></div>
+        <div class="controls">
+          <button id="btnShowRoutes" class="btn small">Show Routes</button>
+          <button id="btnAddHazard" class="btn small">Add Hazard (Click map)</button>
+          <button id="btnCenter" class="btn small">Center Me</button>
         </div>
-      </div>
+      </section>
 
-      <div class="timeline-item">
-        <div class="timeline-content">
-          <h3>Higher Secondary</h3>
-          <p>
-            P.A. VIDYA BHAVAN Higher Secondary School <br>
-            Completed in 2023
-          </p>
+      <section id="alerts-page" class="panel" style="display:none;">
+        <div class="panel-head"><h3>Alerts</h3></div>
+        <div id="alertsList" class="list"></div>
+      </section>
+
+      <section id="routes-page" class="panel" style="display:none;">
+        <div class="panel-head"><h3>Routes</h3></div>
+        <div id="routesList" class="list">Press "Show Routes" on map</div>
+      </section>
+
+      <section id="weather-page" class="panel" style="display:none;">
+        <div class="panel-head"><h3>Weather Alerts</h3></div>
+        <div id="weatherBox" class="list">No weather alerts yet (demo)</div>
+      </section>
+
+      <section id="sos-page" class="panel" style="display:none;">
+        <div class="panel-head"><h3>Emergency</h3></div>
+        <div class="list">
+          <button class="sos-btn" data-num="100">Call Police (100)</button>
+          <button class="sos-btn" data-num="101">Call Fire (101)</button>
+          <button class="sos-btn" data-num="108">Call Ambulance (108)</button>
         </div>
-      </div>
+      </section>
 
-      <div class="timeline-item">
-        <div class="timeline-content">
-          <h3>SSLC</h3>
-          <p>
-            Hajee Meera Academy Model Matriculation School <br>
-            Completed in 2022
-          </p>
+      <!-- Advanced Chatbot Panel (blue theme integrated) -->
+      <section id="chat-page" class="panel" style="display:none;">
+        <div class="panel-head"><h3>Rescue.AI — Chatbot</h3></div>
+        <div class="list" style="padding:12px;">
+          <div class="chat-container-blue">
+            <header class="chat-header-blue">
+              <div class="brand-small">Rescue.AI Chat</div>
+              <div class="controls-small">
+                <input id="apiKey" type="password" placeholder="Paste OpenAI API key (optional)" />
+                <select id="modelSelect">
+                  <option value="gpt-4o-mini">gpt-4o-mini</option>
+                  <option value="gpt-4o">gpt-4o</option>
+                  <option value="gpt-5-thinking-mini">gpt-5-thinking-mini</option>
+                </select>
+                <button id="saveApi" class="btn small">Save</button>
+                <button id="clearMemory" class="btn small">Clear Memory</button>
+                <button id="chatThemeToggle" class="btn small">Toggle Theme</button>
+              </div>
+            </header>
+
+            <main class="chat-main-blue" id="chatBox"></main>
+
+            <footer class="chat-footer-blue">
+              <button id="voiceBtn" class="btn">🎤</button>
+              <input id="chatInput" placeholder="Ask RescueAI anything..." />
+              <button id="sendBtn" class="btn primary">Send</button>
+              <label class="small muted">Voice out</label>
+              <input id="ttsToggle" type="checkbox" checked />
+            </footer>
+          </div>
         </div>
-      </div>
+      </section>
 
-    </div>
+      <section id="report-page" class="panel" style="display:none;">
+        <div class="panel-head"><h3>Report Incident</h3></div>
+        <div class="list">
+          <input id="reportTitle" placeholder="Short title" />
+          <textarea id="reportDesc" placeholder="Describe incident"></textarea>
+          <input id="reportImage" type="file" accept="image/*"/>
+          <button id="submitReport" class="btn small">Submit Report</button>
+          <div id="reportPreview"></div>
+        </div>
+      </section>
 
-  </section>
+      <section id="control-page" class="panel" style="display:none;">
+        <div class="panel-head"><h3>Control Room</h3></div>
+        <div id="controlStats" class="list">
+          <div>Hazards: <span id="statHazards">0</span></div>
+          <div>Quakes: <span id="statQuakes">0</span></div>
+          <div>Shelters: <span id="statShelters">0</span></div>
+        </div>
+      </section>
+    </main>
+  </div>
 
-  <!-- PROJECTS -->
+  <!-- Floating panic button -->
+  <button id="panicBtn" class="panic">🚨 SOS</button>
 
-  <section id="projects">
-
-    <div class="section-title">
-      <h2>Projects</h2>
-      <p>Some of my recent works</p>
-    </div>
-
-    <div class="project-container">
-
-      <div class="project-card">
-        <i class="fa-solid fa-building-columns"></i>
-        <h3>College Management System UI</h3>
-
-        <p>
-          Designed a user-friendly college management interface with
-          modules for student registration, attendance tracking,
-          course management, and dashboard navigation using Figma.
-        </p>
-      </div>
-
-      <div class="project-card">
-        <i class="fa-solid fa-earth-asia"></i>
-        <h3>Tourism App Interface</h3>
-
-        <p>
-          Created a modern tourism mobile application UI featuring
-          destination exploration, booking screens,
-          travel recommendations, and responsive layouts.
-        </p>
-      </div>
-
-      <div class="project-card">
-        <i class="fa-solid fa-chart-line"></i>
-        <h3>Dashboard & Admin Panel</h3>
-
-        <p>
-          Developed a responsive admin dashboard with analytics,
-          reports, user management, and interactive components
-          focused on accessibility and usability.
-        </p>
-      </div>
-
-    </div>
-
-  </section>
-
-  <!-- CERTIFICATIONS -->
-
-  <section>
-
-    <div class="section-title">
-      <h2>Certifications</h2>
-      <p>Learning & Achievements</p>
-    </div>
-
-    <div class="cert-list">
-
-      <div class="cert">
-        <h3>UI/UX Design Fundamentals</h3>
-        <p>Coursera</p>
-      </div>
-
-      <div class="cert">
-        <h3>Responsive Web Design</h3>
-        <p>Freedcamp</p>
-      </div>
-
-      <div class="cert">
-        <h3>Introduction to Frontend Development</h3>
-        <p>Meta Careers Programs</p>
-      </div>
-
-    </div>
-
-  </section>
-
-  <!-- CONTACT -->
-
-  <section class="contact" id="contact">
-
-    <h2>Contact Me</h2>
-
-    <p>Email: saransaran13n@gmail.com</p>
-    <p>Phone: 9345895524</p>
-    <p>Karur, Tamil Nadu, India</p>
-
-    <div class="socials">
-      <a href="#"><i class="fa-brands fa-linkedin-in"></i></a>
-      <a href="#"><i class="fa-brands fa-github"></i></a>
-      <a href="mailto:saransaran13n@gmail.com"><i class="fa-solid fa-envelope"></i></a>
-    </div>
-
-  </section>
-
-  <!-- FOOTER -->
-
-  <footer>
-    © 2026 Saran K | Designed with Passion & Creativity
-  </footer>
-
-  <script>
-    // NAVBAR ACTIVE EFFECT
-
-    const links = document.querySelectorAll("nav ul li a");
-
-    links.forEach(link => {
-      link.addEventListener("click", () => {
-        links.forEach(nav => nav.classList.remove("active"));
-        link.classList.add("active");
-      });
-    });
-
-    // SCROLL ANIMATION
-
-    const cards = document.querySelectorAll(
-      ".skill-card, .project-card, .about-box, .cert, .timeline-content"
-    );
-
-    window.addEventListener("scroll", () => {
-
-      cards.forEach(card => {
-
-        const cardTop = card.getBoundingClientRect().top;
-
-        if(cardTop < window.innerHeight - 100){
-          card.style.opacity = "1";
-          card.style.transform = "translateY(0)";
-        }
-
-      });
-
-    });
-
-    cards.forEach(card => {
-      card.style.opacity = "0";
-      card.style.transform = "translateY(50px)";
-      card.style.transition = "0.6s ease";
-    });
-
-  </script>
-
+  <!-- script -->
+  <script src="script.js"></script>
 </body>
 </html>
