@@ -1,162 +1,145 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Rescue.AI — Smart Disaster Evacuation</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Rescue.AI – IMD Control</title>
 
-  <!-- Leaflet CSS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-
-  <!-- Main CSS -->
-  <link rel="stylesheet" href="style.css"/>
-
-  <!-- Simple PWA manifest -->
-  <link rel="manifest" href='data:application/manifest+json,{"name":"Rescue.AI","short_name":"RescueAI","start_url":"index.html","display":"standalone","background_color":"#eaf6ff","theme_color":"#1976d2"}'>
-
-  <!-- Leaflet + heat plugin -->
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- LOGIN PAGE -->
-  <div id="login-page" class="page active">
-    <h1 class="app-title">Rescue.AI</h1>
-    <p class="sub">Smart Disaster Evacuation Safety Platform</p>
-    <div class="login-box">
-      <input id="inputUser" type="text" placeholder="Username (demo/demo)"/>
-      <input id="inputPass" type="password" placeholder="Password"/>
-      <div class="login-actions">
-        <select id="inputRole">
-          <option value="public">Public User</option>
-          <option value="field">Field Officer</option>
-          <option value="control">Control Room</option>
-          <option value="admin">Admin</option>
-        </select>
-        <button id="btnLogin">Login</button>
-      </div>
-      <p class="muted">Don't have account? <a id="createDemo" href="#">Create demo</a></p>
+<!-- LOGIN PAGE -->
+<div id="login-page" class="page active login-bg">
+  <div class="login-card">
+    <img src="smart.png" class="login-img">
+    <h1>Rescue.AI</h1>
+    <p>Disaster Monitoring System</p>
+    <input type="text" id="loginUser" placeholder="Enter Your Name">
+    <button id="btnLogin" class="btn redBtn">Enter App</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header id="app-header" class="hidden topbar">
+  <span id="screenTitle">Map</span>
+</header>
+
+<!-- DASHBOARD -->
+<div id="dashboard-page" class="page">
+
+  <!-- MAP PAGE -->
+  <div id="map-page" class="panel active">
+    <div id="map" class="map"></div>
+    <div class="map-controls">
+      <button id="btnAddHazard" class="btn small redBtn">+ Hazard</button>
+      <button id="centerBtn" class="btn small redBtn">📍 Track</button>
+      <button id="btnRoutes" class="btn small redBtn">Routes</button>
     </div>
   </div>
 
-  <!-- DASHBOARD -->
-  <div id="dashboard-page" class="page">
-    <aside class="sidebar">
-      <div class="brand">RESCUE.AI</div>
-      <div id="clock" class="muted small"></div>
-
-      <nav class="menu">
-        <button class="menu-item active" data-target="map-page">🗺️ Map</button>
-        <button class="menu-item" data-target="alerts-page">🚨 Alerts</button>
-        <button class="menu-item" data-target="routes-page">🧭 Routes</button>
-        <button class="menu-item" data-target="weather-page">☁ Weather</button>
-        <button class="menu-item" data-target="sos-page">📞 SOS</button>
-        <button class="menu-item" data-target="chat-page">💬 Chatbot</button>
-        <button class="menu-item" data-target="report-page">📸 Report</button>
-        <button class="menu-item" data-target="control-page">🎛️ Control</button>
-      </nav>
-
-      <div class="sidebar-foot">
-        <button id="themeToggle" class="small btn secondary">Theme</button>
-        <button id="logoutBtn" class="small btn">Logout</button>
-      </div>
-    </aside>
-
-    <main class="main">
-      <section id="map-page" class="panel active">
-        <div class="panel-head"><h3>Live Map</h3></div>
-        <div id="map" class="map"></div>
-        <div class="controls">
-          <button id="btnShowRoutes" class="btn small">Show Routes</button>
-          <button id="btnAddHazard" class="btn small">Add Hazard (Click map)</button>
-          <button id="btnCenter" class="btn small">Center Me</button>
-        </div>
-      </section>
-
-      <section id="alerts-page" class="panel" style="display:none;">
-        <div class="panel-head"><h3>Alerts</h3></div>
-        <div id="alertsList" class="list"></div>
-      </section>
-
-      <section id="routes-page" class="panel" style="display:none;">
-        <div class="panel-head"><h3>Routes</h3></div>
-        <div id="routesList" class="list">Press "Show Routes" on map</div>
-      </section>
-
-      <section id="weather-page" class="panel" style="display:none;">
-        <div class="panel-head"><h3>Weather Alerts</h3></div>
-        <div id="weatherBox" class="list">No weather alerts yet (demo)</div>
-      </section>
-
-      <section id="sos-page" class="panel" style="display:none;">
-        <div class="panel-head"><h3>Emergency</h3></div>
-        <div class="list">
-          <button class="sos-btn" data-num="100">Call Police (100)</button>
-          <button class="sos-btn" data-num="101">Call Fire (101)</button>
-          <button class="sos-btn" data-num="108">Call Ambulance (108)</button>
-        </div>
-      </section>
-
-      <!-- Advanced Chatbot Panel (blue theme integrated) -->
-      <section id="chat-page" class="panel" style="display:none;">
-        <div class="panel-head"><h3>Rescue.AI — Chatbot</h3></div>
-        <div class="list" style="padding:12px;">
-          <div class="chat-container-blue">
-            <header class="chat-header-blue">
-              <div class="brand-small">Rescue.AI Chat</div>
-              <div class="controls-small">
-                <input id="apiKey" type="password" placeholder="Paste OpenAI API key (optional)" />
-                <select id="modelSelect">
-                  <option value="gpt-4o-mini">gpt-4o-mini</option>
-                  <option value="gpt-4o">gpt-4o</option>
-                  <option value="gpt-5-thinking-mini">gpt-5-thinking-mini</option>
-                </select>
-                <button id="saveApi" class="btn small">Save</button>
-                <button id="clearMemory" class="btn small">Clear Memory</button>
-                <button id="chatThemeToggle" class="btn small">Toggle Theme</button>
-              </div>
-            </header>
-
-            <main class="chat-main-blue" id="chatBox"></main>
-
-            <footer class="chat-footer-blue">
-              <button id="voiceBtn" class="btn">🎤</button>
-              <input id="chatInput" placeholder="Ask RescueAI anything..." />
-              <button id="sendBtn" class="btn primary">Send</button>
-              <label class="small muted">Voice out</label>
-              <input id="ttsToggle" type="checkbox" checked />
-            </footer>
-          </div>
-        </div>
-      </section>
-
-      <section id="report-page" class="panel" style="display:none;">
-        <div class="panel-head"><h3>Report Incident</h3></div>
-        <div class="list">
-          <input id="reportTitle" placeholder="Short title" />
-          <textarea id="reportDesc" placeholder="Describe incident"></textarea>
-          <input id="reportImage" type="file" accept="image/*"/>
-          <button id="submitReport" class="btn small">Submit Report</button>
-          <div id="reportPreview"></div>
-        </div>
-      </section>
-
-      <section id="control-page" class="panel" style="display:none;">
-        <div class="panel-head"><h3>Control Room</h3></div>
-        <div id="controlStats" class="list">
-          <div>Hazards: <span id="statHazards">0</span></div>
-          <div>Quakes: <span id="statQuakes">0</span></div>
-          <div>Shelters: <span id="statShelters">0</span></div>
-        </div>
-      </section>
-    </main>
+  <!-- ROUTES PAGE -->
+  <div id="routes-page" class="panel">
+    <h2>Evacuation Routes</h2>
+    <div id="routesList" class="list"></div>
   </div>
 
-  <!-- Floating panic button -->
-  <button id="panicBtn" class="panic">🚨 SOS</button>
+  <!-- REPORTS PAGE -->
+  <div id="report-page" class="panel">
+    <h2>Reports</h2>
+    <input id="reportTitle" placeholder="Title">
+    <textarea id="reportDesc" placeholder="Describe the situation"></textarea>
+    <button id="submitReport" class="btn redBtn">Submit</button>
+    <div id="reportPreview" class="list"></div>
+  </div>
 
-  <!-- script -->
-  <script src="script.js"></script>
+  <!-- CHAT PAGE -->
+  <div id="chat-page" class="panel">
+    <h2>Chatbot</h2>
+    <div id="chatBox" class="list"></div>
+    <input id="chatInput" placeholder="Message...">
+    <button id="sendBtn" class="btn small redBtn">Send</button>
+  </div>
+
+  <!-- WEATHER PAGE -->
+  <div id="weather-page" class="panel">
+    <h2>Weather</h2>
+    <div id="weatherBox" class="list">Loading...</div>
+  </div>
+
+  <!-- IMD CONTROL ROOM -->
+  <div id="control-page" class="panel">
+    <h2>IMD Control Room</h2>
+    <div class="control-grid">
+
+      <div class="control-card">
+        <h3>Total Hazards</h3>
+        <div id="ctrlTotal" class="gauge redGauge">0</div>
+      </div>
+
+      <div class="control-card">
+        <h3>Fire</h3>
+        <div id="ctrlFire" class="gauge orangeGauge">0</div>
+      </div>
+
+      <div class="control-card">
+        <h3>Flood</h3>
+        <div id="ctrlFlood" class="gauge blueGauge">0</div>
+      </div>
+
+      <div class="control-card">
+        <h3>Earthquake</h3>
+        <div id="ctrlQuake" class="gauge yellowGauge">0</div>
+      </div>
+
+      <div class="control-card wide">
+        <h3>Radar Scan</h3>
+        <div class="radar"></div>
+      </div>
+
+      <div class="control-card wide">
+        <h3>Weather</h3>
+        <div id="ctrlWeather" class="weatherPanel">Loading...</div>
+      </div>
+
+      <div class="control-card wide">
+        <h3>Risk Level</h3>
+        <div id="riskBar" class="riskBar"></div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAVIGATION -->
+<nav id="bottomNav">
+  <button class="nav-btn active" data-target="map-page">Map</button>
+  <button class="nav-btn" data-target="routes-page">Routes</button>
+  <button class="nav-btn" data-target="report-page">Reports</button>
+  <button class="nav-btn" data-target="chat-page">Chat</button>
+  <button class="nav-btn" data-target="weather-page">Weather</button>
+  <button class="nav-btn" data-target="control-page">Control</button>
+</nav>
+
+<!-- EMERGENCY POPUP -->
+<button id="emergencyBtn" class="emergency">Emergency</button>
+
+<div id="emModal" class="modal hidden">
+  <div class="modal-card">
+    <h3>Emergency Contacts</h3>
+    <a href="tel:100">🚓 Police – 100</a><br>
+    <a href="tel:101">🔥 Fire – 101</a><br>
+    <a href="tel:102">🚑 Ambulance – 102</a><br>
+    <a href="tel:112">📞 112 – National</a><br>
+    <button id="closeEm" class="btn small redBtn">Close</button>
+  </div>
+</div>
+
+<script src="script.js"></script>
 </body>
 </html>
